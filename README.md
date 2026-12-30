@@ -28,7 +28,7 @@ Professional PHP library for generating PDF invoices, proforma invoices, credit 
 ## Requirements
 
 - PHP 8.3, 8.4 or 8.5
-- TCPDF library (automatically installed via Composer)
+- TCPDF library 6.x or 7.x (automatically installed via Composer)
 - GD extension (for image handling)
 
 ## Installation
@@ -36,6 +36,20 @@ Professional PHP library for generating PDF invoices, proforma invoices, credit 
 ```bash
 composer require kenod/invoice-generator
 ```
+
+### TCPDF 7
+
+Both TCPDF 6 and TCPDF 7 are supported. TCPDF 7 no longer ships its fonts: they are
+generated at install time by `tecnickcom/tc-lib-pdf-font`, and Composer runs only the
+scripts of the root project. Generate them once after installing:
+
+```bash
+php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php
+```
+
+or add the step to the `scripts` section of your own `composer.json`
+(`post-install-cmd` and `post-update-cmd`). Without the fonts TCPDF 7 fails with
+`unable to read file: helvetica.json`.
 
 ## Quick Start
 
