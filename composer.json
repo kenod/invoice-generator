@@ -23,7 +23,7 @@
   ],
   "require": {
 	"php": "^8.3 || ^8.4 || ^8.5",
-	"tecnickcom/tcpdf": "^6.2",
+	"tecnickcom/tcpdf": "^6.2 || ^7.0",
 	"ext-gd": "*"
   },
   "require-dev": {

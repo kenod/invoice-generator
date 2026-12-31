@@ -556,6 +556,40 @@ final class InvoiceGenerator extends TCPDF {
 	}
 
 	/**
+	 * Starts a TCPDF transaction
+	 *
+	 * TCPDF 7 snapshots the document with serialize(), which fails on a closure.
+	 * The custom callback is therefore detached while the snapshot is taken.
+	 */
+	public function startTransaction(): void {
+		$customCallback = $this->customCallback;
+		$this->customCallback = null;
+
+		try {
+			parent::startTransaction();
+		} finally {
+			$this->customCallback = $customCallback;
+		}
+	}
+
+	/**
+	 * Rolls back a TCPDF transaction and keeps the custom callback registered
+	 *
+	 * @param mixed $self When true, restores the snapshot into this instance (untyped in TCPDF)
+	 */
+	public function rollbackTransaction(mixed $self = false): TCPDF {
+		$customCallback = $this->customCallback;
+		$restored = parent::rollbackTransaction($self);
+
+		$this->customCallback = $customCallback;
+		if ($restored instanceof self) {
+			$restored->customCallback = $customCallback;
+		}
+
+		return $restored;
+	}
+
+	/**
 	 * Calculate and return final prices including VAT breakdown
 	 *
 	 * For non-VAT payers returns: ['total' => float]
@@ -1182,7 +1216,7 @@ final class InvoiceGenerator extends TCPDF {
 			$this->setXY($x2, $this->GetY());
 		}
 
-		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'B');
+		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'T');
 
 		// Render note below name if configured
 		if (!empty($item->getNote()) && $this->settings->getNotePosition() === 'bottom') {
@@ -1224,7 +1258,7 @@ final class InvoiceGenerator extends TCPDF {
 			$this->setXY($x2, $this->GetY());
 		}
 
-		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'B');
+		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'T');
 
 		if (!empty($item->getNote()) && $this->settings->getNotePosition() === 'bottom') {
 			$this->setXY($x2, $this->GetY());
@@ -1471,7 +1505,7 @@ final class InvoiceGenerator extends TCPDF {
 			}
 		}
 
-		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'B');
+		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'T');
 
 		if (!empty($item->getNote()) && $this->settings->getNotePosition() === 'bottom') {
 			$this->setXY($x2, $this->GetY());
@@ -1515,7 +1549,7 @@ final class InvoiceGenerator extends TCPDF {
 			}
 		}
 
-		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'B');
+		$this->MultiCell($noteWidth, 5, $item->getName(), 0, 'L', false, 1, null, null, true, 0, false, true, 0, 'T');
 
 		if (!empty($item->getNote()) && $this->settings->getNotePosition() === 'bottom') {
 			$this->setXY($x2, $this->GetY());

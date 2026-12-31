@@ -235,4 +235,31 @@ final class InvoiceGeneratorTest extends TestCase {
 		self::assertArrayHasKey('15', $prices['vat_summary']);
 		self::assertArrayHasKey('10', $prices['vat_summary']);
 	}
+
+	public function testCustomCallbackSurvivesPaginationTransactions(): void {
+		$path = sys_get_temp_dir() . '/invoice_generator_callback_' . uniqid() . '.pdf';
+		$calls = 0;
+
+		$invoice = new InvoiceGenerator();
+		$invoice->getSettings()
+			->setVatPayer(true)
+			->setFilename($path)
+			->setOutputType('F');
+		$invoice->setCustomCallback(static function (InvoiceGenerator $pdf) use (&$calls): void {
+			$calls++;
+			$pdf->Text(10, 280, 'Callback');
+		});
+
+		// Items are measured inside TCPDF transactions (snapshot + rollback)
+		for ($i = 1; $i <= 40; $i++) {
+			$invoice->addItem('Item ' . $i, 1, 100, 'pcs', 21);
+		}
+
+		$invoice->generate();
+
+		self::assertFileExists($path);
+		self::assertSame(1, $calls);
+
+		unlink($path);
+	}
 }
